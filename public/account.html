@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет — Отделка Муром</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .account-container { max-width: 600px; margin: 50px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 100px; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; resize: vertical; }
+    </style>
+</head>
+<body style="background-color: #f4f6f7; display: block; height: auto;">
+
+    <header class="navbar">
+        <div class="logo">🚀 Отделка Муром (ЛК)</div>
+        <nav><a href="/">На главную</a></nav>
+        <a href="/logout" style="color:#f39c12; text-decoration:none; font-weight:bold;">Выйти из аккаунта</a>
+    </header>
+
+    <div class="account-container">
+        <h2>Личный кабинет пользователя</h2>
+        <p><strong>Ваше имя:</strong> <span id="user-name">Загрузка...</span></p>
+        <p><strong>Ваш Email:</strong> <span id="user-email">Загрузка...</span></p>
+        
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+
+        <h3>Оставить заявку на расчет ремонта</h3>
+        <form action="/send-order" method="POST">
+            <label for="description">Опишите, что нужно сделать (какая плитка, объем работ, комната):</label>
+            <textarea id="description" name="description" placeholder="Например: Нужно положить плитку в ванной 5 кв.м. и выровнять стены..." required></textarea>
+            
+            <label for="photo">Прикрепить фото объекта (ссылка на изображение):</label>
+            <input type="text" id="photo" name="photo" placeholder="http://example.com (необязательно)">
+            
+            <button type="submit" class="btn-submit" style="background-color: #27ae60; margin-top: 15px;">Отправить заявку дяде</button>
+        </form>
+    </div>
+
+    <script>
+        // Подтягиваем данные пользователя с сервера
+        async function loadUserData() {
+            const response = await fetch('/api/check-auth');
+            const data = await response.json();
+            if (data.loggedIn) {
+                document.getElementById('user-name').innerText = data.user.username;
+                document.getElementById('user-email').innerText = data.user.email;
+            } else {
+                // Если не залогинен, выкидываем на главную
+                window.location.href = '/';
+            }
+        }
+        window.onload = loadUserData;
+    </script>
+</body>
+</html>

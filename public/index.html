@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отделка Муром — Ремонт под ключ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Навигация -->
+    <header class="navbar">
+        <div class="logo">Отделка Муром</div>
+        <nav>
+            <a href="#services">Услуги</a>
+            <a href="#projects">Проекты</a>
+            <a href="#contacts">Контакты</a>
+            <a href="#" onclick="handleAccountClick(event)">Личный кабинет</a>
+        </nav>
+        <div id="auth-buttons">
+            <button class="btn-login" onclick="openModal()">Войти / Регистрация</button>
+        </div>
+    </header>
+
+    <!-- Главный баннер с ВИДЕО на фоне -->
+    <section class="hero">
+        <video autoplay muted loop playsinline class="hero-video">
+            <source src="images/bg-video.mp4" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+        <div class="hero-content">
+            <h1>Качественная отделка и укладка плитки в Муроме</h1>
+            <p>Ремонт квартир и фасадов домов от профессионалов. Сделаем всё по красоте!</p>
+            <a href="#services" class="btn-main">Посмотреть услуги</a>
+        </div>
+    </section>
+
+    <!-- Секция: Услуги -->
+    <section id="services" class="section">
+        <h2>Наши услуги</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>🧱 Укладка плитки</h3>
+                <p>Профессиональный монтаж плитки, керамогранита и мозаики.</p>
+            </div>
+            <div class="card">
+                <h3>🏠 Отделка квартир</h3>
+                <p>Комплексный ремонт: выравнивание стен, обои, ламинат, гипсокартон.</p>
+            </div>
+            <div class="card">
+                <h3>🏢 Фасады домов</h3>
+                <p>Утепление и декоративная отделка фасадов частных домов.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция: Проекты (КАРТИНКИ) -->
+    <section id="projects" class="section bg-light">
+        <h2>Выполненные проекты</h2>
+        <div class="grid">
+            <div class="card project-card">
+                <img src="images/p1.jpg" alt="Санузел" class="project-img" onerror="this.src='https://placeholder.com'">
+                <h3>Санузел под ключ</h3>
+                <p>Идеальные швы, современный дизайн.</p>
+            </div>
+            <div class="card project-card">
+                <img src="images/p2.jpg" alt="Гостиная" class="project-img" onerror="this.src='https://placeholder.com'">
+                <h3>Евроремонт гостиной</h3>
+                <p>Стены под покраску, ламинат.</p>
+            </div>
+            <div class="card project-card">
+                <img src="images/p3.jpg" alt="Фасад" class="project-img" onerror="this.src='https://placeholder.com'">
+                <h3>Утепление коттеджа</h3>
+                <p>Декоративная штукатурка короед.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Секция: Контакты -->
+    <section id="contacts" class="section">
+        <h2>Контакты</h2>
+        <p><strong>Телефон:</strong> +7 (999) 123-45-67</p>
+        <p><strong>Email:</strong> kapkov-remont@mail.ru</p>
+    </section>
+
+       <!-- Модальное окно (Вход и Регистрация) -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <!-- Переключатели вкладок -->
+            <div class="tab-buttons" style="display: flex; gap: 20px; margin-bottom: 20px;">
+                <h3 id="tab-login-btn" onclick="switchTab('login')" style="cursor:pointer; color: #2c3e50; border-bottom: 2px solid #2c3e50; padding-bottom: 5px;">Вход</h3>
+                <h3 id="tab-reg-btn" onclick="switchTab('reg')" style="cursor:pointer; color: #aaa; padding-bottom: 5px;">Регистрация</h3>
+            </div>
+
+            <!-- ФОРМА ВХОДА -->
+            <form id="loginForm" action="/login" method="POST">
+                <input type="email" name="email" placeholder="Email" required>
+                <input type="password" name="password" placeholder="Пароль" required>
+                <button type="submit" class="btn-submit">Войти</button>
+            </form>
+
+            <!-- ФОРМА РЕГИСТРАЦИИ (скрыта по умолчанию) -->
+            <form id="regForm" action="/register" method="POST" onsubmit="return validateForm()" style="display: none;">
+                <input type="text" id="username" name="username" placeholder="Имя пользователя" required>
+                <input type="email" id="reg-email" name="email" placeholder="Email" required>
+                <input type="password" id="password" name="password" placeholder="Пароль (мин. 6 символов)" required>
+                <button type="submit" class="btn-submit" style="background-color: #f39c12;">Зарегистрироваться</button>
+            </form>
+            
+            <div id="error" class="error"></div>
+        </div>
+    </div>
+
+
+    <!-- Футер -->
+    <footer>
+        <p>© 2026 ИП Капков Иван Григорьевич</p>
+        <p>ИНН: 503212345678 | ОГРНИП: 321503200012345</p>
+    </footer>
+
+    <script>
+        let isUserLoggedIn = false;
+
+        // При загрузке страницы проверяем, залогинен ли юзер
+        async function checkAuth() {
+            const response = await fetch('/api/check-auth');
+            const data = await response.json();
+            if (data.loggedIn) {
+                isUserLoggedIn = true;
+                document.getElementById('auth-buttons').innerHTML = `
+                    <span style="color:white; margin-right:15px;">Привет, ${data.user.username}!</span>
+                    <a href="/logout" style="color:#f39c12; text-decoration:none; font-weight:bold;">Выйти</a>
+                `;
+            }
+        }
+        window.onload = checkAuth;
+
+        // Клик по Личному кабинету
+        function handleAccountClick(event) {
+            event.preventDefault();
+            if (isUserLoggedIn) {
+                window.location.href = '/account.html';
+            } else {
+                openModal();
+            }
+        }
+
+        function openModal() { 
+            document.getElementById('authModal').style.display = 'block';
+            switchTab('login');
+        }
+        function closeModal() { document.getElementById('authModal').style.display = 'none'; }
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const regForm = document.getElementById('regForm');
+            const loginBtn = document.getElementById('tab-login-btn');
+            const regBtn = document.getElementById('tab-reg-btn');
+            const errorDiv = document.getElementById('error');
+            
+            errorDiv.innerText = ""; // Очищаем старые ошибки при переключении
+
+            if (tab === 'login') {
+                loginForm.style.display = 'block';
+                regForm.style.display = 'none';
+                loginBtn.style.borderBottom = '2px solid #2c3e50';
+                loginBtn.style.color = '#2c3e50';
+                regBtn.style.borderBottom = 'none';
+                regBtn.style.color = '#aaa';
+            } else {
+                loginForm.style.display = 'none';
+                regForm.style.display = 'block';
+                loginBtn.style.borderBottom = 'none';
+                loginBtn.style.color = '#aaa';
+                regBtn.style.borderBottom = '2px solid #f39c12';
+                regBtn.style.color = '#2c3e50';
+            }
+        }
+
+        window.onclick = function(e) {
+            if (e.target == document.getElementById('authModal')) closeModal();
+        }
+        function validateForm() {
+            if (document.getElementById('password').value.length < 6) {
+                document.getElementById('error').innerText = "Пароль слишком короткий!";
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>
